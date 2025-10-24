@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Grade 5 — Summative Assessment</title>
+<style>
+:root{
+  --bg:#0b0b0e; --text:#ececf1; --card:#15151b; --muted:#a9acc7;
+  --accent:#4da3ff; --ok:#19c37d; --bad:#ff5c5c; --border:#2a2a36;
+  --chip:#0f1320; --shadow:0 10px 25px rgba(0,0,0,.25);
+}
+[data-theme="light"]{
+  --bg:#ffffff; --text:#0f1222; --card:#f7f9ff; --muted:#5a6b88;
+  --accent:#0b6cff; --ok:#168f52; --bad:#d43434; --border:#dfe5f5;
+  --chip:#eef3ff; --shadow:0 6px 18px rgba(0,0,0,.07);
+}
+  *{ box-sizing:border-box }
+  body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; background:var(--bg); color:var(--text); }
+  .wrap{ max-width:980px; margin:0 auto; padding:20px; }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow); }
+  h1{ margin:0 0 8px; font-size:1.4rem }
+  .row{ display:flex; gap:12px; flex-wrap:wrap }
+  .row>*{ flex:1 1 220px }
+  input[type="text"]{
+    width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+    background:transparent; color:var(--text);
+  }
+  select, button{
+    padding:10px 14px; border-radius:12px; border:1px solid var(--border);
+    background:#10131c; color:var(--text); cursor:pointer;
+  }
+  [data-theme="light"] select, [data-theme="light"] button{ background:#fff }
+  .primary{ background:var(--accent); color:#110303; border:none }
+  button:disabled{ opacity:.6; cursor:not-allowed }
+  .toolbar{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px }
+  .timer{
+    font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:1px;
+    background:var(--chip); padding:8px 12px; border-radius:10px; border:1px solid var(--border);
+  }
+  .muted{ color:var(--muted); font-size:.92rem }
+  .qmeta{ color:#c7d6ff }
+  [data-theme="light"] .qmeta{ color:#3257c9 }
+  .question{ font-size:1.06rem; margin:10px 0 12px }
+  .options{ display:grid; gap:8px }
+  label.option{
+    display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:10px;
+    border:1px solid var(--border); background:#0f1016; cursor:pointer;
+  }
+  [data-theme="light"] label.option{ background:#fff }
+  input[type="radio"]{ transform:translateY(3px) }
+  .controls{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .feedback{
+    margin-top:12px; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+    background:#10161f;
+  }
+  [data-theme="light"] .feedback{ background:#f6f9ff }
+  .correct{ color:var(--ok); font-weight:700 }
+  .incorrect{ color:var(--bad); font-weight:700 }
+  .explanation{ color:var(--muted); margin-top:6px }
+  .reading{
+    padding:12px; border-radius:12px; background:var(--chip); border:1px solid var(--border);
+    margin-bottom:10px; line-height:1.6;
+  }
+  .qbar{
+    display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;
+    padding-top:12px; border-top:1px dashed var(--border);
+  }
+  .qchip{
+    min-width:36px; height:36px; padding:0 10px; display:flex; align-items:center; justify-content:center;
+    border-radius:999px; border:1px solid var(--border); background:var(--chip); cursor:pointer;
+    font-weight:600;
+  }
+  .qchip.current{ outline:2px solid var(--accent) }
+  .qchip.done.ok{ background:rgba(25,195,125,.15); color:var(--ok); border-color:rgba(25,195,125,.35) }
+  .qchip.done.bad{ background:rgba(255,92,92,.15); color:var(--bad); border-color:rgba(255,92,92,.35) }
+  .result{
+    background:var(--chip); border:1px solid var(--border); border-radius:16px; padding:16px; margin-top:18px;
+  }
+  .login-screen {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 480px;
+    margin: 60px auto;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .login-screen h2 {
+    margin-top: 0;
+    color: var(--accent);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .stat-card {
+    background: var(--chip);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .part-score {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  /* Custom Alert Styles */
+  .custom-alert {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  .alert-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .alert-content h3 {
+    margin-top: 0;
+    color: var(--accent);
+  }
+  .alert-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .footer-warning {
+  text-align: center;
+  margin-top: 30px;
+  padding: 15px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.footer-warning .author {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+</style>
+</head>
+<body>
+<!-- Login Screen -->
+<div id="loginScreen" class="login-screen">
+  <h2>Grade 5 — Summative Assessment</h2>
+  <p class="muted">Testni boshlash uchun ma'lumotlaringizni kiriting</p>
+  
+  <div style="text-align: left; margin: 20px 0;">
+    <div style="margin-bottom: 15px;">
+      <label class="muted">Ism Familiya</label>
+      <input id="loginName" type="text" placeholder="Aliyev Ali" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text);" />
+    </div>
+    <div style="margin-bottom: 20px;">
+      <label class="muted">Sinf</label>
+      <input id="loginGrade" type="text" placeholder="5A" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text);" />
+    </div>
+  </div>
+  
+  <button id="loginBtn" class="primary" style="width: 100%; padding: 12px; font-size: 1.1rem;">
+    Testni Boshlash
+  </button>
+</div>
+
+<!-- Main Test Content (hidden initially) -->
+<div class="wrap" style="display:none;">
+  <!-- Header -->
+  <div class="card">
+    <h1>Grade 5 — Summative Assessment (Term 1)</h1>
+    <div class="row">
+      <div>
+        <label class="muted">Student Name</label>
+        <input id="studentName" type="text" placeholder="Enter full name" readonly style="background:var(--chip);"/>
+      </div>
+      <div>
+        <label class="muted">Grade / Class</label>
+        <input id="studentGrade" type="text" placeholder="5A, 5B, ..." readonly style="background:var(--chip);"/>
+      </div>
+      <div>
+  <label class="muted">Rejim</label>
+  <select id="themeSelect" title="Theme">
+    <option value="light" selected>Light</option>
+    <option value="reading">Reading</option>
+  </select>
+</div>
+    </div>
+    <div class="toolbar">
+      <span class="timer" id="timer">45:00</span>
+      <button id="pauseBtn" disabled>Pause</button>
+      <button id="resumeBtn" disabled>Resume</button>
+      <span class="muted">Time limit: 45 minutes</span>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="card" id="quizCard" style="margin-top:16px;">
+    <div id="readingBlock" class="reading" style="display:none;"></div>
+
+    <div class="muted">Question <span class="qmeta" id="qIndex">1</span> of <span id="qTotal">16</span></div>
+    <div class="question" id="qText"></div>
+    <div class="options" id="qOptions"></div>
+
+    <div class="controls">
+      <button id="backBtn" disabled>Back</button>
+      <button id="submitBtn" class="primary">Submit Answer</button>
+      <button id="nextBtn" disabled>Next</button>
+      <button id="finishBtn" style="margin-left:auto;">Finish</button>
+    </div>
+
+    <div id="feedback" class="feedback" style="display:none;"></div>
+
+    <!-- Bottom question numbers -->
+    <div id="qBar" class="qbar"></div>
+  </div>
+
+  <div id="result" class="result" style="display:none;"></div>
+</div>
+
+<script>
+/* ------------------ DATA ------------------ */
+const readingPassage = `
+  <strong>A Night in the Desert</strong><br><br>
+  Last year, my parents and I went on a trip to the Sahara Desert. We wanted to see the stars at night. The guide told us to wear warm clothes because it gets cold after sunset. We built a small fire, cooked food, and told stories. At midnight, the stars were so bright that we didn't even need a flashlight! Suddenly, we heard a strange sound. It was a camel walking near our tent! It looked calm and friendly, so we took a photo before it went away. I will never forget that amazing night.
+`;
+
+const questions = [
+  // PART 1 — Vocabulary
+  {
+    id:1, type:"mcq",
+    text:"During a storm, we can often see a flash of bright light in the sky called …",
+    options:["lightning","flood","drought","thunder"],
+    answer:"lightning",
+    exp:"Momaqaldiroq paytida osmonda ko'rinadigan yorug'lik chaqnog'i 'lightning' deyiladi."
+  },
+  {
+    id:2, type:"mcq",
+    text:"A long period without rain causes a serious problem known as a …",
+    options:["storm","drought","cloud","lightning"],
+    answer:"drought",
+    exp:"Uzoq vaqt yomg'ir yog'maslik 'drought' (qurg'oqchilik) deb ataladi."
+  },
+  {
+    id:3, type:"mcq",
+    text:"Painters use different kinds of brushes to create light and _______ in their pictures.",
+    options:["smoke","water","shadow","colour"],
+    answer:"shadow",
+    exp:"Rassomlar rasmlarida haqiqiylik hissini yaratish uchun yorug'lik va soya (shadow) ishlatadilar."
+  },
+  {
+    id:4, type:"mcq",
+    text:"When you go camping, you need a tent, a sleeping bag, and a _______ to see at night.",
+    options:["candle","flashlight","fire","pillow"],
+    answer:"flashlight",
+    exp:"Lagerda tunda ko'rish uchun lampa (flashlight) kerak bo'ladi."
+  },
+  {
+    id:5, type:"mcq",
+    text:"I always _______ my bed before I go to school.",
+    options:["make","do","build","get"],
+    answer:"make",
+    exp:"'To make a bed' - karavot yig'ish degan ma'noni anglatadi."
+  },
+  {
+    id:6, type:"mcq",
+    text:"Don't _______ to take your umbrella — it looks like rain!",
+    options:["try","forget","lose","leave"],
+    answer:"forget",
+    exp:"'Forget' - unutmoq. Soyabon olishni unutmang, yomg'ir yog'ayotganga o'xshaydi."
+  },
+
+  // PART 2 — Grammar
+  {
+    id:7, type:"mcq",
+    text:"She _______ very tired yesterday, so she went to bed early.",
+    options:["were","was","is","be"],
+    answer:"was",
+    exp:"She (3-shaxs birlik) bilan o'tgan zamonda 'was' ishlatiladi."
+  },
+  {
+    id:8, type:"mcq",
+    text:"We _______ at the park last weekend; we played football there.",
+    options:["was","were","are","be"],
+    answer:"were",
+    exp:"We (biz) bilan o'tgan zamonda 'were' ishlatiladi."
+  },
+  {
+    id:9, type:"mcq",
+    text:"I _______ my homework, but I _______ watch TV after that.",
+    options:["do / don't","did / didn't","did / don't","did / didn't"],
+    answer:"did / didn't",
+    exp:"O'tgan zamon uchun 'did' va 'didn't' ishlatiladi."
+  },
+  {
+    id:10, type:"mcq",
+    text:"_______ you at school last Friday?",
+    options:["Was","Were","Did","Are"],
+    answer:"Were",
+    exp:"You bilan o'tgan zamonda 'were' ishlatiladi."
+  },
+  {
+    id:11, type:"mcq",
+    text:"— Were they in the art club last year? — __________",
+    options:[
+      "No, they aren't.",
+      "No, they didn't.",
+      "No, they weren't.",
+      "No, they wasn't."
+    ],
+    answer:"No, they weren't.",
+    exp:"They bilan 'were' so'roq shakli va 'weren't' inkor shakli ishlatiladi."
+  },
+  {
+    id:12, type:"mcq",
+    text:"_______ you born in winter or summer?",
+    options:["Did","Were","Was","Are"],
+    answer:"Were",
+    exp:"'To be born' iborasi o'tgan zamonda 'were' bilan ishlatiladi."
+  },
+  {
+    id:13, type:"mcq",
+    text:"Where _______ your parents yesterday evening?",
+    options:["were","was","are","be"],
+    answer:"were",
+    exp:"Parents (ko'plik) bilan 'were' ishlatiladi."
+  },
+  {
+    id:14, type:"mcq",
+    text:"_______ they visit their grandparents last month?",
+    options:["Did","Do","Were","Does"],
+    answer:"Did",
+    exp:"O'tgan zamonda harakatni so'rash uchun 'Did' ishlatiladi."
+  },
+  {
+    id:15, type:"mcq",
+    text:"I want _______ a picture of the mountains.",
+    options:["take","taking","to take","took"],
+    answer:"to take",
+    exp:"'Want' fe'li 'to + verb' shaklida ishlatiladi."
+  },
+  {
+    id:16, type:"mcq",
+    text:"He forgot _______ the door before leaving.",
+    options:["close","to close","closing","closes"],
+    answer:"to close",
+    exp:"'Forget' fe'li 'to + verb' shaklida ishlatiladi: 'forgot to close'."
+  },
+  {
+    id:17, type:"mcq",
+    text:"Choose the correct sentence.",
+    options:[
+      "They turn off the lights when the film end.",
+      "When the film ended they turned off the lights.",
+      "They turned off the lights when the film ended.",
+      "When turned off the lights they the film ended."
+    ],
+    answer:"They turned off the lights when the film ended.",
+    exp:"Bu gapda so'z tartibi to'g'ri: Ega + fe'l + qo'shimcha + bog'lovchi + ega + fe'l."
+  },
+  {
+    id:18, type:"mcq",
+    text:"I was brushing my teeth _______ the phone rang.",
+    options:["while","when","after","because"],
+    answer:"when",
+    exp:"'When' kutilmagan hodisani ifodalashda ishlatiladi."
+  },
+
+  // PART 3 — Reading (based on readingPassage)
+  {
+    id:19, type:"mcq", reading:true,
+    text:"Why didn't they need a flashlight at midnight?",
+    options:[
+      "Because the moon was full.",
+      "Because the stars were bright.",
+      "Because they had a fire.",
+      "Because the guide stayed with them."
+    ],
+    answer:"Because the stars were bright.",
+    exp:"Matnda aytilishicha: 'the stars were so bright that we didn't even need a flashlight!'"
+  },
+  {
+    id:20, type:"mcq", reading:true,
+    text:"What animals did the writer see near the tent?",
+    options:["Penguins","Horses","Camels","Dogs"],
+    answer:"Camels",
+    exp:"Matnda aytilishicha: 'It was a camel walking near our tent!'"
+  }
+];
+
+const POINTS_PER_QUESTION = 2; // 20 * 2 = 40
+/* ------------------ STATE ------------------ */
+let current = 0;
+let userAnswers = Array(questions.length).fill(null);
+let timer = 45 * 60; // 45 minutes in seconds
+let timerId = null;
+let started = false;
+let studentName = '';
+let studentGrade = '';
+
+/* ------------------ ELs ------------------ */
+const loginScreen = document.getElementById('loginScreen');
+const loginName = document.getElementById('loginName');
+const loginGrade = document.getElementById('loginGrade');
+const loginBtn = document.getElementById('loginBtn');
+const wrap = document.querySelector('.wrap');
+const qTotalEl = document.getElementById('qTotal');
+const qIndexEl = document.getElementById('qIndex');
+const qTextEl  = document.getElementById('qText');
+const qOptionsEl = document.getElementById('qOptions');
+const feedbackEl = document.getElementById('feedback');
+const readingBlockEl = document.getElementById('readingBlock');
+const qBarEl = document.getElementById('qBar');
+
+const pauseBtn = document.getElementById('pauseBtn');
+const resumeBtn = document.getElementById('resumeBtn');
+const finishBtn = document.getElementById('finishBtn');
+const timerEl = document.getElementById('timer');
+
+const backBtn = document.getElementById('backBtn');
+const submitBtn = document.getElementById('submitBtn');
+const nextBtn = document.getElementById('nextBtn');
+const resultEl = document.getElementById('result');
+
+const themeSelect = document.getElementById('themeSelect');
+
+/* ------------------ INIT ------------------ */
+// Faqat login sahifasini ko'rsatamiz
+loginScreen.style.display = 'block';
+wrap.style.display = 'none';
+
+qTotalEl.textContent = questions.length;
+renderQBar();
+renderQuestion(current);
+updateTimer();
+applyTheme(themeSelect.value);
+
+/* ------------------ CUSTOM ALERT ------------------ */
+function showCustomAlert(message) {
+  const alertDiv = document.createElement('div');
+  alertDiv.className = 'custom-alert';
+  alertDiv.innerHTML = `
+    <div class="alert-content">
+      <h3>Diqqat!</h3>
+      <p>${message}</p>
+      <div class="alert-buttons">
+        <button class="primary" onclick="this.parentElement.parentElement.parentElement.remove()">OK</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(alertDiv);
+}
+
+/* ------------------ LOGIN ------------------ */
+function startLogin() {
+  studentName = loginName.value.trim();
+  studentGrade = loginGrade.value.trim();
+  
+  if (!studentName) {
+    showCustomAlert('Iltimos, ism-familiyangizni kiriting');
+    return;
+  }
+  
+  if (!studentGrade) {
+    showCustomAlert('Iltimos, sinfingizni kiriting');
+    return;
+  }
+  
+  // Ma'lumotlarni asosiy formaga o'tkazamiz
+  document.getElementById('studentName').value = studentName;
+  document.getElementById('studentGrade').value = studentGrade;
+  
+  // Sahifalarni almashtiramiz va testni boshlaymiz
+  loginScreen.style.display = 'none';
+  wrap.style.display = 'block';
+  
+  // Avtomatik ravishda testni boshlaymiz
+  startTest();
+}
+
+function startTest() {
+  if(started) return;
+  started = true;
+  pauseBtn.disabled = false;
+  resumeBtn.disabled = true;
+  renderQuestion(current);
+  timerId = setInterval(tick, 1000);
+}
+
+/* ------------------ STATISTICS ------------------ */
+function getPartStats() {
+  const parts = [
+    { name: "Vocabulary", range: [0, 5], correct: 0 },
+    { name: "Grammar", range: [6, 17], correct: 0 },
+    { name: "Reading", range: [18, 19], correct: 0 }
+  ];
+  
+  parts.forEach(part => {
+    for (let i = part.range[0]; i <= part.range[1]; i++) {
+      if (userAnswers[i] && userAnswers[i].correct) {
+        part.correct++;
+      }
+    }
+  });
+  
+  return parts;
+}
+
+function showDetailedResults() {
+  const score = computeScore();
+  const total = questions.length * POINTS_PER_QUESTION;
+  const percentage = Math.round((score / total) * 100);
+  const parts = getPartStats();
+  
+  document.getElementById('quizCard').style.display = 'none';
+  resultEl.style.display = 'block';
+  resultEl.innerHTML = `
+    <h2>Test Natijalari</h2>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">${score}/${total}</div>
+        <div class="stat-label">Umumiy ball</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">${percentage}%</div>
+        <div class="stat-label">Foiz</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">${userAnswers.filter(a => a && a.correct).length}/${questions.length}</div>
+        <div class="stat-label">To'g'ri javoblar</div>
+      </div>
+    </div>
+    
+    <h3 style="margin-top: 24px;">Bo'limlar bo'yicha natijalar:</h3>
+    <div style="margin-top: 16px;">
+      ${parts.map(part => `
+        <div class="part-score">
+          <span><strong>${part.name}</strong> (savollar ${part.range[0]+1}-${part.range[1]+1})</span>
+          <span><strong>${part.correct}/${part.range[1]-part.range[0]+1}</strong> to'g'ri</span>
+        </div>
+      `).join('')}
+    </div>
+    
+    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <strong>${studentName}</strong> (${studentGrade}) - Test yakunlandi
+    </div>
+  `;
+}
+
+/* ------------------ RENDER ------------------ */
+function renderQBar(){
+  qBarEl.innerHTML = '';
+  questions.forEach((_,i)=>{
+    const chip = document.createElement('button');
+    chip.className = 'qchip';
+    chip.textContent = i+1;
+    chip.title = 'Go to question ' + (i+1);
+    chip.addEventListener('click', ()=>{ current = i; renderQuestion(current); });
+    qBarEl.appendChild(chip);
+  });
+  updateQBarState();
+}
+
+function updateQBarState(){
+  [...qBarEl.children].forEach((chip,i)=>{
+    chip.classList.remove('current','done','ok','bad');
+    if(i === current) chip.classList.add('current');
+    const a = userAnswers[i];
+    if(a !== null){
+      chip.classList.add('done');
+      chip.classList.add(a.correct ? 'ok' : 'bad');
+    }
+  });
+}
+
+function renderQuestion(index){
+  const q = questions[index];
+  qIndexEl.textContent = index + 1;
+
+  // reading block only for reading questions
+  if(q.reading){
+    readingBlockEl.style.display = 'block';
+    readingBlockEl.innerHTML = readingPassage;
+  } else {
+    readingBlockEl.style.display = 'none';
+    readingBlockEl.innerHTML = '';
+  }
+
+  qTextEl.textContent = q.text;
+  qOptionsEl.innerHTML = '';
+  feedbackEl.style.display = 'none';
+  feedbackEl.innerHTML = '';
+
+  if(q.type === 'mcq'){
+    q.options.forEach(opt=>{
+      const id = 'opt-' + Math.random().toString(36).slice(2);
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.setAttribute('for', id);
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'opt';
+      radio.id = id;
+      radio.value = opt;
+
+      const span = document.createElement('span');
+      span.textContent = opt;
+
+      label.appendChild(radio);
+      label.appendChild(span);
+      qOptionsEl.appendChild(label);
+    });
+
+    // restore selection if any
+    if(userAnswers[index]?.value){
+      const radios = qOptionsEl.querySelectorAll('input[type="radio"]');
+      radios.forEach(r=>{ if(r.value === userAnswers[index].value) r.checked = true; });
+    }
+  }
+
+  backBtn.disabled = (index === 0);
+  nextBtn.disabled = true;  // enabled only after submit
+  submitBtn.disabled = false;
+
+  updateQBarState();
+}
+
+/* ------------------ HELPERS ------------------ */
+function getSelectedValue(){
+  const checked = qOptionsEl.querySelector('input[type="radio"]:checked');
+  return checked ? checked.value : null;
+}
+
+function checkAnswer(index, value){
+  const q = questions[index];
+  return value === q.answer;
+}
+
+function showFeedback(correct, q, chosen){
+  feedbackEl.style.display = 'block';
+  // Color options: mark chosen red/green and also highlight correct answer
+  const labels = qOptionsEl.querySelectorAll('label.option');
+  labels.forEach(l=>{
+    const val = l.querySelector('input').value;
+    l.style.borderColor = (val===q.answer) ? 'var(--ok)' : 'var(--border)';
+    if(chosen && val===chosen){
+      l.style.outline = `2px solid ${correct ? 'var(--ok)':'var(--bad)'}`;
+    } else {
+      l.style.outline = 'none';
+    }
+  });
+
+  feedbackEl.innerHTML = `
+    <div class="${correct ? 'correct':'incorrect'}">
+      ${correct ? "To'g'ri!" : "Noto'g'ri."}
+    </div>
+    <div class="explanation"><strong>Tushuntirish:</strong> ${q.exp}</div>
+  `;
+}
+
+/* ------------------ FLOW ------------------ */
+function submitCurrent(){
+  const q = questions[current];
+  const value = getSelectedValue();
+  if(!value){ showCustomAlert('Iltimos, javobni tanlang'); return; }
+
+  const correct = checkAnswer(current, value);
+  userAnswers[current] = { value, correct };
+
+  showFeedback(correct, q, value);
+
+  submitBtn.disabled = true;
+  nextBtn.disabled = false;
+  updateQBarState();
+}
+
+function nextQuestion(){
+  if(current < questions.length - 1){
+    current++;
+    renderQuestion(current);
+  } else {
+    finishQuiz(); // if on last question, Next will also finish
+  }
+}
+
+function backQuestion(){
+  if(current > 0){
+    current--;
+    renderQuestion(current);
+  }
+}
+
+function computeScore(){
+  return userAnswers.reduce((sum,a)=> sum + (a && a.correct ? POINTS_PER_QUESTION : 0), 0);
+}
+
+function finishQuiz(){
+  clearInterval(timerId);
+  showDetailedResults();
+}
+
+/* ------------------ TIMER ------------------ */
+function tick(){
+  timer--;
+  if(timer <= 0){
+    timer = 0;
+    updateTimer();
+    showCustomAlert('Vaqt tugadi! Testingiz yuborilmoqda.');
+    finishQuiz();
+    return;
+  }
+  updateTimer();
+}
+function updateTimer(){
+  const m = Math.floor(timer/60), s = timer % 60;
+  timerEl.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+/* ------------------ THEME ------------------ */
+function applyTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+}
+
+/* ------------------ EVENTS ------------------ */
+// Login tugmasi
+loginBtn.addEventListener('click', startLogin);
+
+// Enter bosganda ham login ishlashi
+loginName.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') startLogin();
+});
+loginGrade.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') startLogin();
+});
+
+pauseBtn.addEventListener('click', ()=>{
+  if(timerId){ clearInterval(timerId); timerId = null; pauseBtn.disabled = true; resumeBtn.disabled = false; }
+});
+
+resumeBtn.addEventListener('click', ()=>{
+  if(!timerId){ timerId = setInterval(tick, 1000); pauseBtn.disabled = false; resumeBtn.disabled = true; }
+});
+
+submitBtn.addEventListener('click', submitCurrent);
+nextBtn.addEventListener('click', ()=>{
+  if(current === questions.length - 1){ finishQuiz(); } else { nextQuestion(); }
+});
+backBtn.addEventListener('click', backQuestion);
+
+// Finish button (manual end anytime)
+finishBtn.addEventListener('click', finishQuiz);
+
+themeSelect.addEventListener('change', (e)=> applyTheme(e.target.value));
+</script>
+<!-- Footer with warning -->
+<div class="footer-warning">
+  <p>
+    <strong>Ogohlantirish</strong><br>
+    Ushbu material o'rgatuvchi (trening) test bo'lib, rasmiy imtihon yoki baholash vositasi hisoblanmaydi. 
+    Uning mazmuni ta'lim maqsadida tuzilgan, rasmiy dastur va talablardan farq qilishi mumkin. 
+    Natijalar rasmiy sertifikat yoki reyting sifatida qabul qilinmaydi.
+    <br>
+    <span class="author">Tuzuvchi: Ibrohimov Ilyosjon</span>
+  </p>
+</div>
+</body>
+</html>
